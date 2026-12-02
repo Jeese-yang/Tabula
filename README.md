@@ -89,15 +89,15 @@ Tabula separates concerns into four explicit layers with strict state boundaries
    - Scene bucketing, pattern signatures, effect stats (`mean_delta`, `win_rate`), scope, and structural edges are **100% deterministic with zero LLM calls**.
    - Background daemon refinement triggers only when genuinely new information arrives (new action details, new diagnoses, or `win_rate` crossing `0.5`), never blocking task delivery. Generated prose must clear **4 hard validation gates**—failing any gate immediately discards the output and falls back to the previous text (with retry backoff and versioned rollback in `pattern_versions`):
      1. Non-empty structured fields and minimum rule length;
-     2. **Anti-shrinkage guard**: rewritten text must remain $\ge 70\%$ of the prior body length;
+     2. **Anti-shrinkage guard**: rewritten text must remain ≥ 70% of the prior body length;
      3. **No Arabic numerals**: all metric numbers are injected deterministically by code at retrieval time so the LLM never fabricates or freezes stale scores;
-     4. **No dataset/prompt leakage**: forbids instance column names (length $\ge 2$) and any 6-character window copied from raw user messages (`user_raw`).
+     4. **No dataset/prompt leakage**: forbids instance column names (length ≥ 2) and any 6-character window copied from raw user messages (`user_raw`).
 
 3. **Coexisting Counterexamples, Dual-Channel RRF, and `relapse` Penalty** ([`retrieval.py`](v3/lesson_wiki/retrieval.py))
    - Pattern keys take the form `pattern_key = signature + "#" + kind`. When the same action in the same scenario succeeds on one task and hurts another, Tabula never overwrites or averages them away—it maintains separate `practice` and `anti_pattern` nodes linked by a `conflicts_with` edge.
-   - Retrieval fuses **segment-wise structural signature matching** with **optional vector semantic promotion** via Reciprocal Rank Fusion ($K = 60$), dynamically penalized by recorded relapses:
+   - Retrieval fuses **segment-wise structural signature matching** with **optional vector semantic promotion** via Reciprocal Rank Fusion (`K = 60`), dynamically penalized by recorded relapses:
 
-   $$\text{score} = \frac{\frac{1}{60 + r_{\text{struct}}} + \mathbb{I}(\text{vec})\cdot\frac{1}{60 + r_{\text{vec}}}}{1 + \max(0, \text{relapse\_count})}$$
+   <p align="center"><img src="docs/assets/rrf-scoring-formula.png" alt="Dual-Channel RRF Scoring Formula with Relapse Penalty" width="560" /></p>
 
    - **Mandatory conflict surfacing**: whenever a hit has a `conflicts_with` neighbor in the candidate pool, the opposing counterexample is surfaced alongside it within quota so the agent sees both sides of the evidence.
    - **Three-state attribution**: tracks *retrieved* (`hit`), *actually adopted* (`applied`), and *repeated mistake after warning* (`relapse`) separately, formatting injections by decision role (`plan` sees full evidence + metrics; `codegen` receives concise `anti_pattern` warnings only; `review` checklist injection defaults off to avoid confirmation bias).
@@ -126,7 +126,7 @@ Tabula separates concerns into four explicit layers with strict state boundaries
 - **Fixed-split iterative optimization & escalation**: All training runs in isolated Daytona cloud sandboxes with a held-out test split and leakage guards. Passing baselines ship immediately; underperforming models iterate via targeted low-cost hyperparameter adjustments and escalate from the best snapshot to replayable feature engineering after `OPTIMIZE_STALL_PATIENCE` stalled rounds.
 - **Atomic global best-round snapshot & local smoke-test verification** ([`trainer_graph.py`](v3/ann_agents/graph/trainer_graph.py)): Model weights, input transforms, label mappings, split identity, and validation metrics commit atomically per round. If later rounds regress, delivery rolls back cleanly to the best round, executes a **local inference smoke test** on raw validation rows within `SMOKE_TEST_TOLERANCE`, and registers the verified artifact.
 - **Two-tier trajectory reuse** ([`round_experience.py`](v3/ann_agents/round_experience.py) · [`trajectory_snapshot.py`](v3/ann_agents/trajectory_snapshot.py)):
-  - **Single-round action voting**: Only parent-child round transitions sharing the exact `validation_id` and metric with $|\Delta| > \text{OPTIMIZE\_MIN\_DELTA}$ qualify. Candidate actions are voted on per distinct historical `thread_id` (`+1` practice, `-1` anti-pattern), filtering net-negative combinations.
+  - **Single-round action voting**: Only parent-child round transitions sharing the exact `validation_id` and metric with `|Δ| > OPTIMIZE_MIN_DELTA` qualify. Candidate actions are voted on per distinct historical `thread_id` (`+1` practice, `-1` anti-pattern), filtering net-negative combinations.
   - **Whole-task warm-start snapshots**: New tasks match eligible historical trajectories in strict priority order (`same_file > same_schema > similar_intent`), safely migrating hyperparameters while preserving the new task's own target, features, split, and seed, with explicit `baseline_source` attribution.
 - **Production local inference (`POST /predict`)**: Includes automatic model matching, unseen-category blocking (`PREDICT_UNSEEN_CAT_RATIO`), numeric drift and missing-ratio alerts, and one-click insertion of prediction sheets into the active Excel workbook.
 
@@ -428,14 +428,14 @@ Tabula 在工程上划分为四层，每层持有清晰的职责与状态边界�
      1. 结构化字段完整且规则长度达标；
      2. **防信息缩水**：改写后正文长度不得低于旧版 `70%`；
      3. **禁止阿拉伯数字**：所有指标数字由系统代码动态拼接，杜绝 LLM 固化或编造数值；
-     4. **禁止数据泄露**：全文不得出现实例列名（长度 $\ge 2$）及任一用户原话的连续 6 字窗口片段。
+     4. **禁止数据泄露**：全文不得出现实例列名（长度 ≥ 2）及任一用户原话的连续 6 字窗口片段。
    - 任一防线不通过立即丢弃并回退旧文字，连续失败 3 次自动熔断退避；每次改写前保存快照至 `pattern_versions`，支持随时按版本回滚。
 
 3. **正反证据共存、双路 RRF 排序与 `relapse` 复发降权**（[`retrieval.py`](v3/lesson_wiki/retrieval.py)）
    - 模式主键定义为 `pattern_key = signature + "#" + kind`。同一场景+动作在不同任务上产生相反结果时，系统绝不做“静默覆盖”或“均值抹平”，而是拆分为 `practice` 与 `anti_pattern` 两个独立模式，并自动建立 `conflicts_with` 边。
-   - 检索时采用**结构签名逐段匹配 + 可选向量语义提级**的双路倒数排名融合（RRF，$K = 60$），并按复发次数做动态降权：
+   - 检索时采用**结构签名逐段匹配 + 可选向量语义提级**的双路倒数排名融合（RRF，`K = 60`），并按复发次数做动态降权：
 
-   $$\text{score} = \frac{\frac{1}{60 + r_{\text{struct}}} + \mathbb{I}(\text{vec})\cdot\frac{1}{60 + r_{\text{vec}}}}{1 + \max(0, \text{relapse\_count})}$$
+   <p align="center"><img src="docs/assets/rrf-scoring-formula.png" alt="双路 RRF 融合与复发降权公式" width="560" /></p>
 
    - **冲突强制带出**：命中某条建议时，若候选池中存在其 `conflicts_with` 对立模式，系统按配额把反例一并注入决策上下文，避免 Agent 陷入单一正例偏见。
    - **三态精准记账**：严格区分“检索命中 (`hit`)”、“实际采纳 (`applied`)”与“提醒后再犯 (`relapse`)”，并按决策角色裁剪注入内容（规划类看正反例与量化效果、代码生成类只注入精简 `anti_pattern`、评审清单默认关闭防锚定偏见）。
@@ -464,7 +464,7 @@ Tabula 在工程上划分为四层，每层持有清晰的职责与状态边界�
 - **固定切分多轮优化与提级策略**：所有训练在 Daytona 云沙箱中执行，保留独立 held-out test 集并执行数据泄露检查。首轮达标直接交付；未达标时基于验证指标与诊断曲线进入迭代优化（优先低成本调参，连续停滞达到 `OPTIMIZE_STALL_PATIENCE` 后从最优快照升级可重放特征工程）。
 - **全局最优轮次同源快照与本地复算交付**（[`trainer_graph.py`](v3/ann_agents/graph/trainer_graph.py)）：跨轮将模型权重、输入预处理变换、标签映射、切分标识与验证指标作为原子快照提交；即使后续轮次退步或特征工程失效，最终交付仍严格恢复到最佳验证轮。交付前在本地用真实原始验证行执行推理复算（`SMOKE_TEST_TOLERANCE`），通过后才写入模型注册表。
 - **双层轨迹经验复用**（[`round_experience.py`](v3/ann_agents/round_experience.py) · [`trajectory_snapshot.py`](v3/ann_agents/trajectory_snapshot.py)）：
-  - **单轮动作投票**：仅准入满足严格契约的父子轮迁移（同 `validation_id`、同口径指标、$\left|\Delta\right| > \text{OPTIMIZE\_MIN\_DELTA}$）；优化选参时按历史任务 `thread_id` 计票（正例 `+1`、反例 `-1`），屏蔽净负分动作组合。
+  - **单轮动作投票**：仅准入满足严格契约的父子轮迁移（同 `validation_id`、同口径指标、`|Δ| > OPTIMIZE_MIN_DELTA`）；优化选参时按历史任务 `thread_id` 计票（正例 `+1`、反例 `-1`），屏蔽净负分动作组合。
   - **全任务轨迹热启动**：新任务规划首轮时按 `same_file > same_schema > similar_intent` 三级匹配合格历史轨迹快照，安全迁移超参配置（不覆写当前任务的目标列、特征与切分种子），并在报告中标明 `baseline_source`。
 - **生产级本地预测接口（`POST /predict`）**：支持模型自动匹配或显式指定、未见类别占比超限阻断（`PREDICT_UNSEEN_CAT_RATIO`）、数值分布漂移与缺失率突变告警，并在 Excel 插件内一键将预测结果插入当前工作簿的新工作表。
 
