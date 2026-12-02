@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="UTF-8"></head><body><div id="root"></div><script type="module">
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { MessageItem } from '/src/components/MessageItem.tsx'
+import { useAnalysisSession } from '/src/hooks/useAnalysisSession.ts'
+import { acceptLanguage } from '/src/services/i18n.ts'
+import '/src/styles.css'
+const lang = new URLSearchParams(location.search).get('lang') || 'zh'
+acceptLanguage({groups:[{items:[{key:'APP_LANG',value:lang}]}]})
+const e = React.createElement
+const messages = [
+ {id:'think',kind:'think',stage:'route',text:'销售额 / 华东 / 东北',streaming:false},
+ {id:'one',kind:'code',stage:'data_loading',text:'print("销售额")',streaming:false},
+ {id:'many',kind:'code',stage:'viz_chart_01',text:Array(36).fill('# 华东').join('\n'),streaming:false},
+ {id:'shot',kind:'shot',stage:'dashboard_layout',base64:''},
+ ...[
+  {reviewStatus:'completed',passed:true,score:9},
+  {reviewStatus:'completed',passed:false,score:3},
+  {reviewStatus:'unavailable',passed:true,score:0},
+  {passed:true,score:0},
+ ].map((r,i)=>({id:'review'+i,kind:'review',stage:'viz_chart_06',issues:['供应商原始详情 / raw provider detail'],...r})),
+ {id:'interrupt',kind:'interrupt',interruptKind:'review_choice',question:lang==='en'?'Choose how to rework the dashboard':'选择重做方向',threadId:'fixture',answered:false,options:[],guessedColumn:'',availableColumns:[],score:4,passScore:7,issues:[]},
+ {id:'dash',kind:'dashboard',url:'http://127.0.0.1:8510',threadId:'fixture'},
+]
+function Harness(){ const session=useAnalysisSession();window.__session=session
+ return e('main',{style:{height:'100vh',overflow:'auto',padding:16}},
+ ...messages.map(msg=>e(MessageItem,{key:msg.id,msg,onResume:(id,threadId,value)=>{window.__lastResume={id,threadId,value}}})),
+ ...session.messages.map(msg=>e(MessageItem,{key:msg.id,msg,onResume:()=>{}}))) }
+ReactDOM.createRoot(document.getElementById('root')).render(e(Harness))
+</script></body></html>

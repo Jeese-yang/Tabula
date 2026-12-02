@@ -1,0 +1,31 @@
+"""双语提示词资源读取。"""
+from pathlib import Path
+import re
+
+from loguru import logger
+from v3.infra.i18n import DEFAULT_LANG, get_lang
+
+PROMPT_DIR = Path(__file__).with_suffix("")
+_MARKER = re.compile(r"<!-- prompt:([a-z_]+) -->\n")
+
+
+def load_prompt(node: str, part: str = "system") -> str:
+    """按语言读取提示词；资源缺失时告警并退回中文。"""
+    path = PROMPT_DIR / get_lang() / f"{node}.md"
+
+    def read(source: Path) -> str:
+        content = source.read_text(encoding="utf-8")
+        markers = list(_MARKER.finditer(content))
+        for i, marker in enumerate(markers):
+            if marker.group(1) == part:
+                end = markers[i + 1].start() if i + 1 < len(markers) else len(content)
+                return content[marker.end():end]
+        raise KeyError(f"{node}.{part}")
+
+    try:
+        return read(path)
+    except (OSError, UnicodeError, KeyError) as exc:
+        logger.warning(f"i18n: 读取提示词 {path} ({part}) 失败，退回 zh: {exc}")
+        return read(PROMPT_DIR / DEFAULT_LANG / f"{node}.md")
+
+

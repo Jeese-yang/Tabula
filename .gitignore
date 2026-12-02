@@ -1,0 +1,91 @@
+# ============================================================
+# 1. 密钥、环境配置与含敏感信息的本地运行期注册表
+# ============================================================
+.env
+.env.*
+!.env.example
+
+# MCP 工坊本机运行期注册表（含本机试调路径与凭据样例，勿提交）
+v3/skills/mcp/
+
+# ============================================================
+# 2. 内部开发日志与历史旧版目录（仅开源 v3 主线）
+# ============================================================
+v3/11月新的开发日志/
+v3/docs_开发日志/
+v1/
+v2/
+数据分析智能体/
+
+# ============================================================
+# 3. 草稿素材、杂项与旧演示文件
+# ============================================================
+excel-addin/docs/
+excel-addin/AGENTS.md
+excel-addin/analysis_demo.html
+build/cards_new.png
+packaged/Untitled2/
+packaged/image/
+packaged/资源图片/
+
+# ============================================================
+# 4. AI 助手配置、IDE 与操作系统杂项
+# ============================================================
+.claude/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.suo
+*.user
+
+# ============================================================
+# 5. Python 环境、缓存与运行期状态目录
+# ============================================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.langgraph_api/
+
+# 运行期产物、日志、经验库与会话历史
+logs/
+output/
+memory/
+history/
+*.log
+
+# ============================================================
+# 6. Skill 运行期动态变体与本地试验账本（对齐 build_exe.py 排除项）
+# ============================================================
+v3/skills/generated/
+v3/skills/_registry.json
+v3/skills/_registry_archive.json
+v3/skills/_trials.json
+v3/skills/previews/*/
+v3/skills/**/*.pre_merge
+
+# ============================================================
+# 7. 后端冻结打包与 Windows 安装包产物（通过 GitHub Releases 分发，不进 Git）
+# ============================================================
+build/_pyi_work/
+build/_tmp/
+packaged/dist/
+packaged/output/
+*.exe
+*.msi
+*.zip
+
+# ============================================================
+# 8. Excel 插件（C# / 前端）构建输出与本地浏览器验收缓存
+# ============================================================
+excel-addin/ExcelAddin/bin/
+excel-addin/ExcelAddin/obj/
+excel-addin/frontend/node_modules/
+excel-addin/frontend/dist/
+excel-addin/frontend/verification/

@@ -1,0 +1,3 @@
+<DnaLibrary Name="AnalysisAgentAddin" RuntimeVersion="v4.0">
+  <ExternalLibrary Path="AnalysisAgentAddin.dll" />
+</DnaLibrary>

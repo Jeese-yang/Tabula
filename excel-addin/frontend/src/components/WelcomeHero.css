@@ -1,0 +1,359 @@
+/* WelcomeHero —— 数据分析助手欢迎页，自包含样式。
+   所有选择器以 .wh 作用域，避免污染宿主全局样式。
+   基准尺寸已按 Excel 侧栏收窄，并在 <=360 / <=300 两档追加超窄响应式。 */
+
+.wh {
+  --wh-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --wh-accent: #f598f2;
+  --wh-glow: rgba(245, 152, 242, 0.55);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  display: flex;
+}
+
+/* ---------- 视频背景 ---------- */
+.wh-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.wh-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1200ms ease-in-out;
+  pointer-events: none;
+}
+
+.wh-video.is-active {
+  opacity: 1;
+}
+
+/* 压暗 + 底部渐变，保证文字可读 */
+.wh-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.7) 100%),
+    rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- 内容层 ---------- */
+.wh-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 16px 22px;
+  gap: 24px;
+}
+
+/* ---- 上区：场景切换 + 状态 ---- */
+.wh-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wh-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wh-switch-item {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  color: #fff;
+  text-align: left;
+  opacity: 0.55;
+  transition: opacity 0.25s ease, transform 0.25s var(--wh-ease-spring);
+}
+
+.wh-switch-item:hover {
+  opacity: 0.8;
+  transform: translateX(3px);
+}
+
+.wh-switch-item.is-active {
+  opacity: 1;
+}
+
+.wh-switch-idx {
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--wh-accent);
+}
+
+.wh-switch-label {
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.wh-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wh-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wh-accent);
+  box-shadow: 0 0 10px 1px var(--wh-glow);
+  animation: whDotPulse 1.6s ease-in-out infinite;
+}
+
+.wh-status-text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- 下区：标题 + 引导 + 按钮 ---- */
+.wh-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wh-title {
+  margin: 0;
+  font-size: clamp(40px, 17vw, 60px);
+  line-height: 0.9;
+  letter-spacing: -2px;
+  font-weight: 600;
+}
+
+.wh-title-accent {
+  color: var(--wh-accent);
+  transition: color 0.6s ease;
+}
+
+.wh-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wh-lede {
+  margin: 0;
+  max-width: 260px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.wh-btn {
+  position: relative;
+  align-self: flex-start;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.35s ease, border-color 0.35s ease;
+  z-index: 0;
+}
+
+/* 填充式 hover：伪元素从底部上移铺满，文字转黑，描边转强调色 */
+.wh-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wh-accent);
+  transform: translateY(101%);
+  transition: transform 0.4s var(--wh-ease-spring);
+}
+
+.wh-btn:hover {
+  color: #0a0a0a;
+  border-color: var(--wh-accent);
+}
+
+.wh-btn:hover::before {
+  transform: translateY(0);
+}
+
+.wh-btn:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- 入场动画（IntersectionObserver 触发一次） ---------- */
+.wh-reveal-up,
+.wh-reveal-right {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.wh-reveal-up {
+  transform: translateY(40px);
+}
+
+.wh-reveal-right {
+  transform: translateX(48px);
+}
+
+.wh.is-revealed .wh-reveal-up {
+  animation: whRevealUp 0.9s var(--wh-ease-spring) forwards;
+}
+
+.wh.is-revealed .wh-reveal-right {
+  animation: whRevealRight 0.9s var(--wh-ease-spring) forwards;
+}
+
+.wh.is-revealed .wh-reveal-delay {
+  animation-delay: 0.08s;
+}
+
+@keyframes whRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes whRevealRight {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes whDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.45);
+  }
+}
+
+/* ---------- 超窄响应式 ---------- */
+/* <=360px：常规侧栏 */
+@media (max-width: 360px) {
+  .wh-content {
+    padding: 16px 13px 18px;
+    gap: 18px;
+  }
+  .wh-title {
+    font-size: clamp(38px, 16vw, 52px);
+    letter-spacing: -1.6px;
+  }
+  .wh-lede {
+    font-size: 12px;
+    max-width: 240px;
+  }
+}
+
+/* <=300px：最窄侧栏 */
+@media (max-width: 300px) {
+  .wh-content {
+    padding: 14px 11px 16px;
+    gap: 14px;
+  }
+  .wh-top {
+    gap: 11px;
+  }
+  .wh-switch-label {
+    font-size: 11px;
+  }
+  .wh-title {
+    font-size: clamp(34px, 15vw, 44px);
+    letter-spacing: -1.2px;
+  }
+  .wh-bottom {
+    gap: 12px;
+  }
+  .wh-cta {
+    gap: 11px;
+  }
+  .wh-lede {
+    font-size: 11.5px;
+    line-height: 1.45;
+    max-width: 100%;
+  }
+  .wh-btn {
+    padding: 10px 22px;
+    font-size: 12.5px;
+    align-self: stretch;
+    text-align: center;
+  }
+}
+
+/* 极矮时（横向拉伸的窗格）让内容更紧凑 */
+@media (max-height: 460px) {
+  .wh-content {
+    gap: 12px;
+  }
+  .wh-title {
+    font-size: clamp(30px, 12vh, 44px);
+  }
+}
+
+/* ---------- 无障碍：减少动态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wh-video {
+    transition: none;
+  }
+  .wh-dot {
+    animation: none;
+  }
+  .wh-switch-item {
+    transition: none;
+  }
+  .wh-btn,
+  .wh-btn::before {
+    transition: none;
+  }
+  .wh-reveal-up,
+  .wh-reveal-right {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}

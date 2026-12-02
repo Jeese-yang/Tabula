@@ -1,0 +1,16 @@
+# ANN（多层感知机）—— 模型元数据，代码读（v3/ann_agents/ml_models.py）。
+# skill 正文给 LLM 看；这里是给代码看的开关和清单。设计见 docs_开发日志/10.21多模型训练设计.md 第四节。
+# ★ ANN 是原有流程，这份文件只是把原来写死在代码里的值搬过来，改它等于改 ANN 的行为。
+kind: ann
+label: 神经网络（ANN）
+tasks:                         # mining_insight 的 task_type → 训练 skill 名
+  binary_cls: ann_classification
+  multi_cls: ann_classification
+  regression: ann_regression
+optimization_skill: ml_optimization
+save_format: state_dict        # 推理按它分路：state_dict = 从权重反演网络结构（ann_predict/inference.py）
+artifact: model.pth
+# 优化循环里 plan 覆写可用的动作（= optimize_dispatch._PLAN_ACTIONS）
+plan_actions: [tune_lr, tune_batch_size, more_epochs, change_loss, balance_data,
+               add_capacity, reduce_capacity, add_regularization, change_optimizer, fix_init]
+fallback_suggest: random_forest  # 评级"不可用"时报告里推荐换的模型

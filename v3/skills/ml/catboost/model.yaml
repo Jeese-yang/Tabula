@@ -1,0 +1,15 @@
+kind: catboost
+label: CatBoost
+tasks:
+  binary_cls: cb_classification
+  multi_cls: cb_classification
+  regression: cb_regression
+optimization_skill: cb_optimization
+save_format: cbm
+artifact: model.cbm
+plan_actions: [balance_data, add_regularization, reduce_capacity, add_capacity]
+diagnose:
+  overfit_gap: 0.15
+  underfit_below: 0.6
+charts: [loss_curve.png]
+fallback_suggest: random_forest

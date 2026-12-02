@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>AnalysisAgentAddin</AssemblyName>
+    <RootNamespace>ExcelAddin</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <FrontendDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\frontend'))</FrontendDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ExcelDna.AddIn" Version="1.7.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2210.55" />
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="stdole" Version="17.14.40260" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Accessibility" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ExcelAddin.dna">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- 构建时把前端 dist/ 拷贝进输出目录的 WebContent/，供 WebView2 本机 HTTP 发布加载 -->
+  <Target Name="BuildFrontend" BeforeTargets="Build" Condition="'$(SkipFrontendBuild)' != 'true'">
+    <Message Importance="high" Text="BuildFrontend: npm run build in $(FrontendDir)" />
+    <Exec Command="npm run build"
+          WorkingDirectory="$(FrontendDir)"
+          IgnoreExitCode="false"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="High"
+          StandardErrorImportance="High" />
+  </Target>
+
+  <Target Name="CopyWebContent" AfterTargets="Build">
+    <RemoveDir Directories="$(OutputPath)WebContent" Condition="Exists('$(OutputPath)WebContent')" />
+    <ItemGroup>
+      <WebFiles Include="$(FrontendDir)\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebFiles)" DestinationFiles="@(WebFiles->'$(OutputPath)WebContent\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" />
+  </Target>
+</Project>

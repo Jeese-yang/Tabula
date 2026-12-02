@@ -1,0 +1,138 @@
+/* ===== 经验知识库：知识关系图（版式参照 llm_wiki） ===== */
+.lg-pane { background: #fff; }
+.lg-toolbar { flex-wrap: wrap; row-gap: 6px; }
+.lg-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.lg-chip {
+    font-size: 10.5px; color: var(--text-muted); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: var(--radius-xs); padding: 1px 6px; white-space: nowrap;
+}
+.lg-chip.bad { color: var(--text); }
+.lg-chip.bad, .lg-row.bad { background: #f8eef0; border-color: #ecdce0; }
+.lg-tools { margin-left: auto; display: inline-flex; gap: 2px; flex-wrap: wrap; }
+.lg-tool {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: none; border: none; border-radius: var(--radius-xs);
+    font: inherit; font-size: 11.5px; color: var(--text); padding: 3px 6px; cursor: pointer; white-space: nowrap;
+}
+.lg-tool svg { width: 13px; height: 13px; }
+.lg-tool .spin { animation: spin 0.8s linear infinite; }
+.lg-tool:hover:not(:disabled), .lg-tool.on { background: var(--surface-2); }
+.lg-tool.on { color: var(--accent); }
+.lg-tool:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.lg-filters { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; flex-wrap: wrap; }
+.lg-seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: var(--radius-sm); padding: 2px; }
+.lg-seg button {
+    border: none; background: none; font: inherit; font-size: 11.5px; color: var(--text-muted);
+    padding: 3px 9px; border-radius: 6px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center;
+}
+.lg-seg button.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.lg-seg-n { font-size: 10px; color: var(--text-muted); }
+.lg-select {
+    font: inherit; font-size: 11.5px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 3px 6px; background: #fff; color: var(--text);
+}
+.lg-search { padding: 8px 12px 0; }
+.lg-search input {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 9px; outline: none;
+}
+.lg-search input:focus { border-color: var(--accent); }
+.lg-banner {
+    margin: 8px 12px 0; font-size: 11.5px; line-height: 1.6; color: var(--warning);
+    background: var(--warning-soft); border-radius: var(--radius); padding: 6px 10px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.lg-banner.err { color: var(--danger); background: var(--danger-soft); }
+
+.lg-stage { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
+.lg-canvas { position: absolute; inset: 0; }
+.lg-center { position: absolute; top: 40%; left: 12px; right: 12px; }
+.lg-empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 24px; text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7;
+}
+
+.lg-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
+.lg-zoom button {
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+    font-size: 14px; line-height: 1; color: var(--text); cursor: pointer;
+}
+.lg-zoom button:hover { background: var(--surface-2); }
+
+.lg-legend {
+    position: absolute; left: 8px; bottom: 8px; background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 9px; font-size: 11px; min-width: 110px;
+}
+.lg-legend-h {
+    border: none; background: none; font: inherit; font-weight: 600; font-size: 11px; padding: 0;
+    cursor: pointer; color: var(--text); display: flex; gap: 6px;
+}
+.lg-legend ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lg-legend li { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.lg-legend li i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.lg-legend li i.line { width: 14px; height: 3px; border-radius: 2px; }
+.lg-legend li b { margin-left: auto; font-weight: 400; color: #b4b4b4; padding-left: 10px; }
+
+.lg-list { position: absolute; inset: 0; overflow-y: auto; padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.lg-list .lg-banner { margin: 4px 0; }
+.lg-item {
+    display: flex; gap: 8px; text-align: left; align-items: flex-start; background: #fff;
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; font: inherit;
+}
+.lg-item:hover { border-color: var(--border); background: var(--surface-2); }
+.lg-item.off { opacity: 0.6; }
+.lg-item-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.lg-item-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lg-item-t { font-size: 12.5px; color: var(--text); font-weight: 500; }
+.lg-item-m { font-size: 11px; color: var(--text-muted); }
+
+/* 详情：从右侧滑出，窄面板下铺满 */
+.lg-detail {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%);
+    background: #fff; border-left: 1px solid var(--border); box-shadow: var(--shadow-1);
+    display: flex; flex-direction: column; z-index: 5;
+}
+.lg-detail-h { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.lg-detail-title { flex: 1; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--text); }
+.lg-detail-b { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.lg-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.lg-tag { font-size: 10.5px; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-muted); }
+.lg-kind { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.lg-kind i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.lg-tag.ok { color: #3f715a; }
+.lg-tag.off { background: #eceef1; color: #7b818c; }
+.lg-sec-h { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+.lg-rule { font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre-wrap; margin: 0; }
+.lg-sub { font-size: 11.5px; line-height: 1.6; color: var(--text); margin: 4px 0 0; }
+.lg-traj-wrap { overflow-x: auto; max-width: 100%; font-size: 11.5px; line-height: 1.55; }
+.lg-traj-wrap p, .lg-traj-wrap ul { margin: 3px 0; }
+.lg-traj-wrap table { min-width: 100%; width: max-content; overflow: visible; margin: 6px 0 2px; }
+.lg-traj-wrap th, .lg-traj-wrap td { max-width: 220px; word-break: break-word; }
+.lg-traj-wrap th:nth-child(1), .lg-traj-wrap td:nth-child(1),
+.lg-traj-wrap th:nth-child(2), .lg-traj-wrap td:nth-child(2) { white-space: nowrap; }
+.lg-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 11.5px; }
+.lg-kv span { color: var(--text-muted); white-space: nowrap; }
+.lg-kv b { font-weight: 400; color: var(--text); word-break: break-word; }
+.lg-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.lg-tabs button {
+    border: none; background: none; font: inherit; font-size: 11.5px; color: var(--text-muted);
+    padding: 6px 8px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.lg-tabs button.on { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+.lg-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lg-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 9px; }
+.lg-row-h { display: flex; gap: 8px; align-items: center; font-size: 10.5px; color: var(--text-muted); }
+.lg-rel-type { color: var(--text); }
+.lg-row-h .st-link { margin-left: auto; }
+.lg-row-t { font-size: 12px; line-height: 1.6; color: var(--text); margin: 3px 0 0; white-space: pre-wrap; word-break: break-word; }
+.lg-row-m { font-size: 11px; color: var(--text-muted); margin: 2px 0 0; word-break: break-word; }
+.lg-rel {
+    border: none; background: none; padding: 0; margin-top: 3px; font: inherit; font-size: 12px;
+    color: var(--accent); cursor: pointer; text-align: left;
+}
+.lg-rel:hover { text-decoration: underline; }
+.lg-detail-f { border-top: 1px solid var(--line); padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.lg-absorb label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-muted); }
+.lg-note { font-size: 11.5px; }
+.lg-acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }

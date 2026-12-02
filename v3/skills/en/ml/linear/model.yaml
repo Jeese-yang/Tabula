@@ -1,0 +1,29 @@
+# 线性家族（线性回归 / 逻辑回归）—— 模型元数据，代码读（v3/ann_agents/ml_models.py）。
+# 设计见 docs_开发日志/10.21多模型训练设计.md 第四节。
+kind: linear
+label: 线性模型
+labels_by_task:              # 按任务类型显示的名字（同一家族，按任务自动对上）
+  binary_cls: 逻辑回归
+  multi_cls: 逻辑回归
+  regression: 线性回归
+tasks:
+  binary_cls: linear_classification
+  multi_cls: linear_classification
+  regression: linear_regression
+optimization_skill: linear_optimization
+save_format: joblib          # 推理按它分路：joblib = sklearn 估计器（ann_predict/inference.py）
+artifact: model.joblib
+# 优化循环 plan 覆写可用的动作。欠拟合给的 add_capacity / more_epochs 不在这里 → 可用动作为空
+# → optimize_dispatch 直接升级特征工程（设计稿第三节第 3 步），不白训几轮一样的模型。
+plan_actions: [add_regularization, reduce_regularization, balance_data]
+diagnose:
+  overfit_gap: 0.15          # 线性模型训练/验证差距超过它算过拟合
+  underfit_below: 0.6
+  use_loss_curve: false      # 没有逐 epoch 损失曲线
+charts: [pred_residual.png, confusion_matrix.png, feature_importance.png]
+baseline_compare: [dummy]    # 不跟线性基线比（就是它自己）
+feature_hints: |
+  线性模型只能学直线关系，特征工程是主要提升手段：
+  ①两个相关数值特征相乘做交互项；②右偏的金额/数量取 np.log1p；③有拐点的数值分箱后 one-hot；
+  ④日期列拆成年/月/星期/是否周末；⑤比值、差值类衍生特征。
+fallback_suggest: random_forest

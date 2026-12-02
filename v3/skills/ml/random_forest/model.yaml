@@ -1,0 +1,25 @@
+# 随机森林 —— 模型元数据，代码读（v3/ann_agents/ml_models.py）。
+# 设计见 docs_开发日志/10.21多模型训练设计.md 第四节。
+kind: random_forest
+label: 随机森林
+tasks:
+  binary_cls: rf_classification
+  multi_cls: rf_classification
+  regression: rf_regression
+optimization_skill: rf_optimization
+save_format: joblib
+artifact: model.joblib
+plan_actions: [add_capacity, reduce_capacity, add_regularization, balance_data]
+diagnose:
+  # 随机森林训练集指标天然接近 1（每棵树几乎记住训练样本），gap 阈值要比 ANN 的 0.15 大，
+  # 否则每一轮都会被判成过拟合。
+  overfit_gap: 0.3
+  underfit_below: 0.6
+  use_loss_curve: false
+charts: [pred_residual.png, confusion_matrix.png, feature_importance.png]
+baseline_compare: [dummy, linear]
+feature_hints: |
+  树模型对单调变换不敏感：取对数、标准化基本没用。有用的是：
+  ①比值、差值（如 利润率 = 利润 / 销售额）；②日期拆成年/月/星期/是否周末；
+  ③高基数类别列做频次编码（每个取值出现的次数）而不是 one-hot；④去掉明显无关或重复的列。
+fallback_suggest: ann

@@ -1,0 +1,142 @@
+# viz 图表基座清单 —— 规划白名单 / CHART_TO_SKILL / ui_design 枚举 / simple 路径的单一事实源。
+# 由 apply_viz_command 维护。不要手改 Python 白名单。
+# custom_chart 不在此清单：那是任务级 skill_gen，不是用户预置基座。
+#
+#   name         根 skill 名，必须 viz_*，且不能是 viz_foo_vN
+#   file         skills/ 下的 md 文件名
+#   chart_types  该基座承接的 chart_type（可多个；simple 路径用第一个）
+#   when_to_use  短句，拼进 ui_design 的设计原则
+#   simple.when  never | time_metric | cat_metric | two_numeric | two_cat_metric | pad
+#   kind         single（默认，省略即此值）| overlay（同坐标系叠度量）
+#   depth_role   仅 single 有意义：radar | waterfall = 加深单一；省略 = 普通单一
+#                柱+折线（含帕累托）不是加深单一，是 kind=overlay 的 viz_combo
+
+- name: viz_category
+  file: viz_category.md
+  chart_types:
+  - bar_chart
+  when_to_use: 有分类列（基数 2-10）必须有分类对比图
+  simple:
+    when: cat_metric
+    title: 分类对比
+    position: top_left
+- name: viz_trend
+  file: viz_trend.md
+  chart_types:
+  - line_chart
+  when_to_use: 时序数据必须有趋势折线图
+  simple:
+    when: time_metric
+    title: 趋势走势
+    position: full_width
+- name: viz_distribution
+  file: viz_distribution.md
+  chart_types:
+  - pie_chart
+  when_to_use: 展示某维度的占比构成或分布
+  simple:
+    when: cat_metric
+    title: 分布占比
+    position: top_right
+- name: viz_correlation
+  file: viz_correlation.md
+  chart_types:
+  - heatmap
+  - scatter
+  when_to_use: 数值列 >= 2 时考虑相关性图
+  simple:
+    when: two_numeric
+    title: 维度关联
+    position: full_width
+- name: viz_grouped_bar
+  file: viz_grouped_bar.md
+  chart_types:
+  - grouped_bar
+  - stacked_bar
+  when_to_use: 有两个低基数分类列且需交叉对比 → 分组柱状图
+  simple:
+    when: two_cat_metric
+    title: 分类交叉对比
+    position: full_width
+- name: viz_boxplot
+  file: viz_boxplot.md
+  chart_types:
+  - boxplot
+  - violin
+  when_to_use: 需要展示数值分布形态/异常值 → 箱线图
+  simple:
+    when: pad
+    title: 分布
+    position: full_width
+- name: viz_treemap
+  file: viz_treemap.md
+  chart_types:
+  - treemap
+  - sunburst
+  when_to_use: 有层级分类关系（如 地区→城市→门店）→ 树状图
+- name: viz_sankey
+  file: viz_sankey.md
+  chart_types:
+  - sankey
+  - funnel
+  when_to_use: 有流向/转化关系（如 渠道→状态→结果）→ 桑基图
+- name: viz_radar
+  file: viz_radar.md
+  chart_types:
+  - radar_chart
+  when_to_use: 有 3 个及以上可比（同量纲或已归一化）数值度量、且要看的是多维综合结构而非单个大小时用雷达图；度量少于 3 个或量纲不可比则退回柱状图
+  depth_role: radar
+- name: viz_waterfall
+  file: viz_waterfall.md
+  chart_types:
+  - waterfall
+  when_to_use: 需要把「起点→若干加减项→终点」的构成或变化归因拆开时用瀑布图，各项须有增减方向且加总等于终点；分类彼此独立、不构成累加过程则用柱状图
+  depth_role: waterfall
+- name: viz_combo
+  file: viz_combo.md
+  chart_types:
+  - bar_line_combo
+  when_to_use: 同一横轴上要同时看两个量（柱=规模/求和，线=水平/均值/比率或另一度量）时用柱线复合图；横轴可以是时间或低基数分类。帕累托（降序柱+累计占比线）也是这种画法，不另开图型。只有一个量时退回折线或柱状图。
+  kind: overlay
+  simple:
+    when: never
+    title: 柱线复合
+    position: full_width
+- name: viz_bullet
+  file: viz_bullet.md
+  chart_types:
+  - bullet_chart
+  when_to_use: 当分类维度（低基数、每行一个）上需要同时表达「实际值 + 目标值 + 阈值区间」三件事——达成率、配额完成、限额/预警——时用子弹图；若只需单纯比较大小用柱状图，只需看趋势用折线图。
+  kind: overlay
+  simple:
+    when: cat_metric
+    title: 目标达成情况（实际 / 目标 / 区间）
+    position: full_width
+- name: viz_bar_dot
+  file: viz_bar_dot.md
+  chart_types:
+  - bar_dot
+  when_to_use: 低基数分类上要对照两个量（柱=实际/求和，点=计划或另一个同期量，点不连成线）时用柱点对照；要看走势用柱线复合，只要一根条上的目标竖线和区间用子弹图。
+  kind: overlay
+  simple:
+    when: never
+    title: 柱点对照
+    position: full_width
+- name: viz_area
+  file: viz_area.md
+  chart_types:
+  - area_chart
+  when_to_use: 时间列 + 单个数值度量、要看走势方向与量级厚度时用面积图；只需看方向不需要量级厚度就退回折线。
+  simple:
+    when: never
+    title: 累计走势（面积图）
+    position: full_width
+- name: viz_bubble
+  file: viz_bubble.md
+  chart_types:
+  - bubble_chart
+  when_to_use: 有两个数值列构成平面坐标、且还需一个数值列表达量级（点大小）时用气泡图；只比较单度量大小用柱状图，只看时间走势用折线/面积图，只看线性相关强度用相关性图更直接。
+  simple:
+    when: two_numeric
+    title: 气泡图
+    position: full_width
